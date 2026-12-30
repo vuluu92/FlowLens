@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowLens — UI Audit & Vibecode Studio | VuLuu Education</title>
+  <meta name="description" content="Công cụ phân tích UI/UX website và tạo bộ Prompt Vibecode tự động — Quà tặng miễn phí từ VuLuu Education." />
+
+  <!-- Google Fonts: Be Vietnam Pro & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN with Typography plugin -->
+  <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            cream: '#FAF9F6',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Marked.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <style>
+    body {
+      background-color: #FAF9F6;
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+    }
+
+    .prose pre {
+      position: relative;
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      border-radius: 0.75rem;
+      padding: 2.5rem 1.25rem 1.25rem 1.25rem;
+      overflow-x: auto;
+    }
+
+    .prose code:not(pre code) {
+      font-family: 'JetBrains Mono', monospace;
+      background-color: #f1f5f9;
+      color: #047857;
+      padding: 0.15rem 0.35rem;
+      border-radius: 0.375rem;
+      font-size: 0.85em;
+    }
+
+    .prose code:not(pre code)::before,
+    .prose code:not(pre code)::after {
+      content: none;
+    }
+
+    .copy-code-btn {
+      position: absolute;
+      top: 0.6rem;
+      right: 0.6rem;
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 0.5rem;
+      padding: 0.25rem 0.65rem;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-code-btn:hover {
+      background-color: #047857;
+      border-color: #059669;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="bg-[#FAF9F6] text-slate-900 min-h-screen flex flex-col antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5 flex-wrap">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+          </div>
+          <div>
+            <span class="text-xl font-bold tracking-tight text-slate-900">FlowLens</span>
+            <p class="text-xs text-slate-500 font-medium leading-none mt-0.5">UI Audit &amp; Vibecode Studio</p>
+          </div>
+        </div>
+
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
+          Quà tặng miễn phí từ VuLuu Education
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <a
+          href="/DESIGN_RUBRIC.md"
+          download="DESIGN_RUBRIC.md"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-white border border-stone-200 hover:border-emerald-600 hover:text-emerald-700 shadow-sm transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Tải chuẩn UI (.md)
+        </a>
+
+        <button
+          id="shareBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 shadow-sm transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          Tặng công cụ này
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+    <div class="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
+
+      <!-- Left Column: Control Panel (38%) -->
+      <section class="w-full lg:w-[38%] bg-white rounded-2xl border border-stone-200/90 shadow-sm p-5 sm:p-6 space-y-5">
+        <div>
+          <h1 class="text-lg font-bold text-slate-900">Thiết lập phân tích</h1>
+          <p class="text-sm text-slate-500 mt-1">Nhập URL trang web hoặc dán nội dung để nhận bản Audit &amp; Prompt Vibecode.</p>
+        </div>
+
+        <!-- Source Tabs -->
+        <div class="grid grid-cols-2 p-1 bg-stone-100 rounded-xl border border-stone-200/60">
+          <button
+            id="tabSourceUrl"
+            type="button"
+            class="py-2 px-3 rounded-lg text-sm font-semibold bg-white text-emerald-800 shadow-sm transition cursor-pointer"
+          >
+            Quét qua URL
+          </button>
+          <button
+            id="tabSourceManual"
+            type="button"
+            class="py-2 px-3 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer"
+          >
+            Dán nội dung thủ công
+          </button>
+        </div>
+
+        <!-- URL Input Panel -->
+        <div id="panelSourceUrl" class="space-y-2">
+          <label for="urlInput" class="block text-sm font-semibold text-slate-700">
+            Địa chỉ Website cần phân tích
+          </label>
+          <input
+            id="urlInput"
+            type="url"
+            placeholder="https://www.vuluu-education.com/"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-[#FAF9F6] text-slate-900 placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 transition"
+          />
+          <p class="text-xs text-slate-500">Hỗ trợ Google Sites, WordPress, landing page hoặc web cá nhân công khai.</p>
+        </div>
+
+        <!-- Manual Input Panel -->
+        <div id="panelSourceManual" class="space-y-2 hidden">
+          <label for="manualInput" class="block text-sm font-semibold text-slate-700">
+            Nội dung trang web (dán văn bản hoặc HTML)
+          </label>
+          <textarea
+            id="manualInput"
+            rows="6"
+            placeholder="Dán tiêu đề, menu điều hướng, các đoạn giới thiệu và nút kêu gọi hành động (CTA) của trang web vào đây nếu web chặn bot tự động..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-[#FAF9F6] text-slate-900 placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 transition resize-y"
+          ></textarea>
+          <p class="text-xs text-slate-500">Mẹo: Mở trang web của bạn, nhấn <kbd class="px-1.5 py-0.5 bg-stone-100 border border-stone-300 rounded text-[11px]">Ctrl+A</kbd> rồi <kbd class="px-1.5 py-0.5 bg-stone-100 border border-stone-300 rounded text-[11px]">Ctrl+C</kbd> và dán vào ô này.</p>
+        </div>
+
+        <!-- Optimization Goal -->
+        <div class="space-y-2">
+          <label for="goalSelect" class="block text-sm font-semibold text-slate-700">
+            Mục tiêu tối ưu hóa
+          </label>
+          <select
+            id="goalSelect"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-[#FAF9F6] text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 transition"
+          >
+            <option value="Chuyển đổi từ Google Sites / Web cũ lên Cloudflare hiện đại">
+              Chuyển đổi từ Google Sites / Web cũ lên Cloudflare hiện đại
+            </option>
+            <option value="Tối ưu trang Giáo dục / Giới thiệu khóa học">
+              Tối ưu trang Giáo dục / Giới thiệu khóa học
+            </option>
+            <option value="Nâng cấp Portfolio / Thương hiệu cá nhân">
+              Nâng cấp Portfolio / Thương hiệu cá nhân
+            </option>
+          </select>
+        </div>
+
+        <!-- Gemini API Key -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="apiKeyInput" class="block text-sm font-semibold text-slate-700">
+              Gemini API Key
+            </label>
+            <a
+              href="https://aistudio.google.com/apikey"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-xs font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-2"
+            >
+              Lấy key miễn phí tại Google AI Studio ↗
+            </a>
+          </div>
+          <div class="relative">
+            <input
+              id="apiKeyInput"
+              type="password"
+              autocomplete="off"
+              placeholder="AIzaSy..."
+              class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-stone-300 bg-[#FAF9F6] text-slate-900 placeholder:text-slate-400 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 transition"
+            />
+            <button
+              id="toggleKeyBtn"
+              type="button"
+              title="Hiện / ẩn API Key"
+              class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-500 hover:text-slate-800 cursor-pointer"
+            >
+              <span id="eyeIcon" aria-hidden="true">👁️</span>
+            </button>
+          </div>
+          <p class="text-xs text-slate-500">Key được lưu an toàn ngay trên trình duyệt của bạn (<code class="font-mono text-[11px]">localStorage</code>), không gửi lên server lưu trữ.</p>
+        </div>
+
+        <!-- Error Box -->
+        <div id="errorBox" class="hidden rounded-xl bg-red-50 border border-red-200 p-3.5 text-sm text-red-800">
+          <div class="flex items-start gap-2.5">
+            <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p id="errorMessage" class="leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Primary CTA -->
+        <button
+          id="analyzeBtn"
+          type="button"
+          class="w-full py-3.5 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:bg-emerald-700/60 disabled:cursor-not-allowed text-white font-semibold text-sm sm:text-base shadow-sm hover:shadow transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>Phân tích &amp; Tạo Blueprint</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+
+        <!-- Step Status Indicator -->
+        <div id="statusBox" class="hidden rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 space-y-2.5">
+          <div class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-emerald-700 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span id="statusText" class="text-sm font-semibold text-emerald-900">Bước 1/3: Đang bóc tách cấu trúc trang</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <div id="stepBar1" class="h-1.5 rounded-full bg-emerald-600 transition-all"></div>
+            <div id="stepBar2" class="h-1.5 rounded-full bg-emerald-200 transition-all"></div>
+            <div id="stepBar3" class="h-1.5 rounded-full bg-emerald-200 transition-all"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Results & Export (62%) -->
+      <section class="w-full lg:w-[62%]">
+
+        <!-- Empty State -->
+        <div id="emptyState" class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-6 sm:p-8 space-y-6">
+          <div class="space-y-2">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-semibold border border-emerald-200/70">
+              Sẵn sàng phân tích
+            </span>
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">
+              Biến website cũ thành bản thiết kế hiện đại trong 30 giây
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              FlowLens sử dụng AI kiến trúc giao diện để bóc tách cấu trúc trang hiện tại của bạn, đối chiếu với bộ chuẩn thiết kế thực chiến và xuất ra bộ Prompt Vibecode hoàn chỉnh.
+            </p>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-[#FAF9F6] border border-stone-200/80 space-y-2">
+              <div class="w-8 h-8 rounded-lg bg-emerald-700/10 text-emerald-700 flex items-center justify-center font-bold text-sm">1</div>
+              <h3 class="font-bold text-slate-900 text-sm">Chấm điểm UI/UX</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Chỉ rõ điểm nghẽn về bố cục, điều hướng, CTA và khả năng giữ chân người đọc trong 3 giây đầu.</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#FAF9F6] border border-stone-200/80 space-y-2">
+              <div class="w-8 h-8 rounded-lg bg-amber-600/15 text-amber-700 flex items-center justify-center font-bold text-sm">2</div>
+              <h3 class="font-bold text-slate-900 text-sm">Design System mới</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Đề xuất cây thư mục gọn nhẹ, bảng màu tương phản chuẩn và cặp font hỗ trợ tiếng Việt mượt mà.</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#FAF9F6] border border-stone-200/80 space-y-2">
+              <div class="w-8 h-8 rounded-lg bg-emerald-700/10 text-emerald-700 flex items-center justify-center font-bold text-sm">3</div>
+              <h3 class="font-bold text-slate-900 text-sm">Bộ Prompt Vibecode</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Nhận ngay 3 prompt chuẩn chỉnh để copy dán vào công cụ AI code (Cursor, Antigravity, Bolt, v0...).</p>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-stone-200/80 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-slate-500">Chưa biết thử trang nào? Hãy chạy thử ngay với mẫu có sẵn:</p>
+            <button
+              id="trySampleBtn"
+              type="button"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-semibold transition cursor-pointer"
+            >
+              <span>✨ Dùng thử mẫu vuluu-education.com</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Results State -->
+        <div id="resultsState" class="hidden bg-white rounded-2xl border border-stone-200/90 shadow-sm overflow-hidden">
+          <!-- Toolbar -->
+          <div class="border-b border-stone-200 bg-stone-50/70 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5" role="tablist">
+              <button
+                id="resultTab1"
+                type="button"
+                data-tab="1"
+                class="result-tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-700 text-white shadow-sm transition cursor-pointer"
+              >
+                Chấm điểm &amp; Nhận định UI/UX
+              </button>
+              <button
+                id="resultTab2"
+                type="button"
+                data-tab="2"
+                class="result-tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-stone-200/60 transition cursor-pointer"
+              >
+                Kiến trúc &amp; Design System mới
+              </button>
+              <button
+                id="resultTab3"
+                type="button"
+                data-tab="3"
+                class="result-tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-stone-200/60 transition cursor-pointer"
+              >
+                Bộ Prompt Vibecode (Copy &amp; Chạy)
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                id="copyTabBtn"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-white border border-stone-300 hover:border-emerald-600 hover:text-emerald-700 transition cursor-pointer"
+              >
+                Copy Tab này
+              </button>
+              <button
+                id="downloadAllBtn"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 hover:bg-amber-100 transition cursor-pointer"
+              >
+                Tải trọn bộ (.md)
+              </button>
+            </div>
+          </div>
+
+          <!-- Tab Contents -->
+          <div class="p-5 sm:p-8 max-h-[75vh] overflow-y-auto">
+            <article id="tabContent1" class="prose prose-slate max-w-none prose-headings:text-slate-900 prose-a:text-emerald-700"></article>
+            <article id="tabContent2" class="prose prose-slate max-w-none prose-headings:text-slate-900 prose-a:text-emerald-700 hidden"></article>
+            <article id="tabContent3" class="prose prose-slate max-w-none prose-headings:text-slate-900 prose-a:text-emerald-700 hidden"></article>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg"
+  >
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">Đã copy!</span>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
