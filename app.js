@@ -2,7 +2,7 @@
   const STORAGE_KEY = 'flowlens_gemini_key';
   const SAMPLE_URL = 'https://www.vuluu-education.com/';
   const GEMINI_ENDPOINT =
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
 
   const MARKER_1 = '===TAB_1_AUDIT===';
   const MARKER_2 = '===TAB_2_DESIGN_SYSTEM===';
